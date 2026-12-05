@@ -585,6 +585,10 @@
       <option value="merma">⚠️ Merma / Daño (RD$0)</option>
     </select>
     <input id="customDiscountInput" type="number" inputmode="numeric" class="hidden" placeholder="Monto de descuento en RD$" oninput="updateCheckoutTotal()">
+    <label id="itbisWrap" style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#175CD3;background:#EFF8FF;border:1px solid #B2DDFF;border-radius:10px;padding:8px 10px;margin-bottom:10px;cursor:pointer;">
+      <input id="itbisCheck" type="checkbox" style="width:17px;height:17px;margin:0;accent-color:#175CD3;" onchange="updateCheckoutTotal()">
+      <span>🧾 Agregar +18% ITBIS</span>
+    </label>
     <div id="discountSummaryBox" class="hidden" style="background:#FEF3C7;border-radius:10px;padding:7px 11px;font-size:13px;color:#92400E;margin-bottom:10px;font-weight:600;"></div>
 
     <div id="paymentRow" class="row2">
@@ -1188,11 +1192,18 @@ function toggleFutureDeliveryUI() {
   document.getElementById('deliveryBox').classList.toggle('hidden', !convertingQuoteRow && !isFut);
 }
 
-function openCheckoutModal() {
+function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+
+function openCheckoutModal(opts) {
   if (!cart.length) return toast('Agrega al menos un producto');
   document.getElementById('futureDeliveryCheck').checked = false;
   document.getElementById('partialPayCheck').checked = false;
   document.getElementById('abonoInput').value = '';
+  if (!(opts && opts.preserveAdjust)) {
+    document.getElementById('saleAdjustSelect').value = 'venta';
+    document.getElementById('customDiscountInput').value = '';
+    document.getElementById('itbisCheck').checked = false;
+  }
   document.getElementById('deliveryBox').classList.toggle('hidden', !convertingQuoteRow);
   renderCartItems();
   updateCheckoutUI();
@@ -1203,22 +1214,29 @@ function closeCheckoutModal() { document.getElementById('checkoutModal').classLi
 function calcCheckoutPricing() {
   const { total: subtotal } = cartTotals();
   const mode = document.getElementById('saleAdjustSelect').value;
-  if (mode === 'regalo' || mode === 'merma') return { mode, saleType: mode, subtotal, discount: subtotal, finalTotal: 0, label: mode === 'regalo' ? 'Regalo' : 'Merma' };
-  let discount = 0, label = '';
-  if (mode === 'desc5') { discount = Math.round(subtotal * 0.05); label = `Desc. 5% (-${fmt(discount)})`; }
-  else if (mode === 'desc10') { discount = Math.round(subtotal * 0.10); label = `Desc. 10% (-${fmt(discount)})`; }
+  if (mode === 'regalo' || mode === 'merma') return { mode, saleType: mode, subtotal, discount: subtotal, itbis: 0, finalTotal: 0, label: mode === 'regalo' ? 'Regalo' : 'Merma' };
+  let discount = 0;
+  const parts = [];
+  if (mode === 'desc5') { discount = round2(subtotal * 0.05); parts.push(`Desc. 5% (-${fmt(discount)})`); }
+  else if (mode === 'desc10') { discount = round2(subtotal * 0.10); parts.push(`Desc. 10% (-${fmt(discount)})`); }
   else if (mode === 'desc_custom') {
     const raw = Math.max(0, Number(document.getElementById('customDiscountInput').value) || 0);
-    discount = Math.min(subtotal, raw);
-    if (discount > 0) label = `Descuento (-${fmt(discount)})`;
+    discount = round2(Math.min(subtotal, raw));
+    if (discount > 0) parts.push(`Descuento (-${fmt(discount)})`);
   }
-  return { mode, saleType: 'venta', subtotal, discount, finalTotal: Math.max(0, subtotal - discount), label };
+  const netBase = Math.max(0, round2(subtotal - discount));
+  const hasItbis = document.getElementById('itbisCheck').checked;
+  const itbis = hasItbis ? round2(netBase * 0.18) : 0;
+  if (itbis > 0) parts.push(`+18% ITBIS (+${fmt(itbis)})`);
+  const finalTotal = round2(netBase + itbis);
+  return { mode, saleType: 'venta', subtotal, discount, itbis, finalTotal, label: parts.join(' · ') };
 }
 
 function updateCheckoutUI() {
   const mode = document.getElementById('saleAdjustSelect').value;
   const isNoRev = (mode === 'regalo' || mode === 'merma');
   document.getElementById('customDiscountInput').classList.toggle('hidden', mode !== 'desc_custom');
+  document.getElementById('itbisWrap').classList.toggle('hidden', isNoRev);
   document.getElementById('paymentRow').classList.toggle('hidden', isNoRev);
   document.getElementById('futureDeliveryWrap').classList.toggle('hidden', isNoRev);
   document.getElementById('partialPayWrap').classList.toggle('hidden', isNoRev);
@@ -1239,9 +1257,10 @@ function updateCheckoutTotal() {
   const isPartial = pr.saleType === 'venta' && document.getElementById('partialPayCheck').checked;
   const abonoVal = isPartial ? Math.max(0, Math.min(pr.finalTotal, Number(document.getElementById('abonoInput').value) || 0)) : 0;
   if (isPartial) {
-    const pend = Math.max(0, pr.finalTotal - abonoVal);
+    const pend = Math.max(0, round2(pr.finalTotal - abonoVal));
     document.getElementById('abonoSummaryBox').textContent = `Pedido total: ${fmt(pr.finalTotal)} · Abona hoy: ${fmt(abonoVal)} · Pendiente en ⏳ Cobros: ${fmt(pend)}`;
   }
+  const hasAdj = (pr.discount > 0 || pr.itbis > 0);
   if (pr.saleType === 'regalo') {
     box.textContent = '🎁 Salida por Regalo: descuenta inventario sin sumar ingreso (RD$0)';
     box.classList.remove('hidden');
@@ -1251,10 +1270,10 @@ function updateCheckoutTotal() {
     box.classList.remove('hidden');
     btn.textContent = '⚠️ GUARDAR MERMA (RD$0)';
   } else if (isPartial && abonoVal > 0 && abonoVal < pr.finalTotal) {
-    if (pr.discount > 0) { box.textContent = `Subtotal ${fmt(pr.subtotal)} · ${pr.label} → Total ${fmt(pr.finalTotal)}`; box.classList.remove('hidden'); }
+    if (hasAdj) { box.textContent = `Subtotal ${fmt(pr.subtotal)} · ${pr.label} → Total ${fmt(pr.finalTotal)}`; box.classList.remove('hidden'); }
     else box.classList.add('hidden');
     btn.textContent = 'COBRAR ABONO ' + fmt(abonoVal);
-  } else if (pr.discount > 0) {
+  } else if (hasAdj) {
     box.textContent = `Subtotal ${fmt(pr.subtotal)} · ${pr.label} → Total ${fmt(pr.finalTotal)}`;
     box.classList.remove('hidden');
     btn.textContent = 'COBRAR ' + fmt(pr.finalTotal);
@@ -1327,25 +1346,26 @@ async function submitSale() {
   const waRaw = isNoRev ? '' : document.getElementById('whatsappInput').value.trim();
   const waNum = formatWaPhone(waRaw);
 
-  // Distribute discount (and partial payment if abono) proportionally so Ventas & Caja match exact cash/transfer received today
-  const targetCharge = isPartial ? abonoVal : pr.finalTotal;
-  const totalReduction = Math.max(0, pr.subtotal - targetCharge);
+  // Distribute discount, ITBIS (+18%), and/or partial payment proportionally so Ventas & Caja match exact cash/transfer received today
+  const targetCharge = isPartial ? round2(abonoVal) : pr.finalTotal;
+  const totalDelta = round2(targetCharge - pr.subtotal);
   let itemsPayload;
   if (isNoRev) {
     itemsPayload = cart.map(c => ({ presentacion: c.presentacion, sabor: c.sabor, cantidad: c.cantidad, precioUnit: 0, total: 0 }));
-  } else if (totalReduction > 0 && pr.subtotal > 0) {
-    let remainingRed = totalReduction;
+  } else if (totalDelta !== 0 && pr.subtotal > 0) {
+    let remainingDelta = totalDelta;
     itemsPayload = cart.map((c, idx) => {
-      const lineSub = c.cantidad * c.precioUnit;
-      const share = idx === cart.length - 1 ? remainingRed : Math.round(totalReduction * (lineSub / pr.subtotal));
-      remainingRed -= share;
-      const lineTot = Math.max(0, lineSub - share);
-      return { presentacion: c.presentacion, sabor: c.sabor, cantidad: c.cantidad, precioUnit: Math.round(lineTot / c.cantidad), total: lineTot };
+      const lineSub = round2(c.cantidad * c.precioUnit);
+      const share = idx === cart.length - 1 ? round2(remainingDelta) : round2(totalDelta * (lineSub / pr.subtotal));
+      remainingDelta = round2(remainingDelta - share);
+      const lineTot = Math.max(0, round2(lineSub + share));
+      return { presentacion: c.presentacion, sabor: c.sabor, cantidad: c.cantidad, precioUnit: round2(lineTot / c.cantidad), total: lineTot };
     });
   } else {
-    itemsPayload = cart.map(c => ({ presentacion: c.presentacion, sabor: c.sabor, cantidad: c.cantidad, precioUnit: c.precioUnit, total: c.cantidad * c.precioUnit }));
+    itemsPayload = cart.map(c => ({ presentacion: c.presentacion, sabor: c.sabor, cantidad: c.cantidad, precioUnit: c.precioUnit, total: round2(c.cantidad * c.precioUnit) }));
   }
-  const pendVal = isPartial ? Math.max(0, pr.finalTotal - abonoVal) : 0;
+  const invoiceItems = cart.map(c => ({ presentacion: c.presentacion, sabor: c.sabor, cantidad: c.cantidad, precioUnit: c.precioUnit, total: round2(c.cantidad * c.precioUnit) }));
+  const pendVal = isPartial ? Math.max(0, round2(pr.finalTotal - abonoVal)) : 0;
   const abonoNote = isPartial ? `Abono ${fmt(abonoVal)} de ${fmt(pr.finalTotal)} · Pendiente ${fmt(pendVal)}` : '';
   const isFuture = !isNoRev && document.getElementById('futureDeliveryCheck').checked;
   const showDel = !!convertingQuoteRow || isFuture;
@@ -1361,6 +1381,10 @@ async function submitSale() {
       action: 'addSale',
       saleType: pr.saleType,
       noStock: isFuture,
+      subtotal: isNoRev ? 0 : pr.subtotal,
+      discount: isNoRev ? 0 : pr.discount,
+      itbis: isNoRev ? 0 : pr.itbis,
+      invoiceItems: isNoRev ? [] : invoiceItems,
       orderTotal: isPartial ? pr.finalTotal : undefined,
       abono: isPartial ? abonoVal : undefined,
       pendiente: isPartial ? pendVal : undefined,
@@ -1385,6 +1409,7 @@ async function submitSale() {
       form.salePhoto = ''; form.porConfirmar = false;
       document.getElementById('saleAdjustSelect').value = 'venta';
       document.getElementById('customDiscountInput').value = '';
+      document.getElementById('itbisCheck').checked = false;
       document.getElementById('saleCommentInput').value = '';
       document.getElementById('futureDeliveryCheck').checked = false;
       document.getElementById('partialPayCheck').checked = false;
@@ -1668,6 +1693,10 @@ function convertQuoteToSale() {
     };
   });
   convertingQuoteRow = activeQuote.row;
+  const qRatio = activeQuote.subtotal > 0 ? (activeQuote.ajuste / activeQuote.subtotal) : 0;
+  document.getElementById('saleAdjustSelect').value = qRatio <= -0.09 ? 'desc10' : qRatio <= -0.04 ? 'desc5' : 'venta';
+  document.getElementById('customDiscountInput').value = '';
+  document.getElementById('itbisCheck').checked = qRatio >= 0.15;
   document.getElementById('clienteInput').value = activeQuote.cliente || '';
   document.getElementById('whatsappInput').value = document.getElementById('qaWhatsapp').value.trim() || activeQuote.whatsapp || '';
   document.getElementById('deliveryPlaceSelect').value = '';
@@ -1676,7 +1705,7 @@ function convertQuoteToSale() {
   closeQuoteActionModal();
   renderProductGrid();
   renderCartBar();
-  openCheckoutModal();
+  openCheckoutModal({ preserveAdjust: true });
   toast('Pedido cargado: elige método de pago y cobra');
 }
 
