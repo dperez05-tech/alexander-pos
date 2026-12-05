@@ -71,6 +71,17 @@
     .st-ok { background: #E6F4EA; color: #126E47; }
     .st-warn { background: #FEF3C7; color: #92400E; }
     .st-bad { background: #FEE4E2; color: #B42318; }
+    .st-order { background: #EFF8FF; color: #175CD3; }
+    .cat-bar {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      flex: 0 0 auto; border: 1.5px solid var(--border); background: #fff; color: var(--text);
+      border-radius: 99px; padding: 7px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .cat-pill.active { background: var(--green); color: #FAF6EE; border-color: var(--green); }
     .prod-card.is-empty .prod-img-wrap img { opacity: .6; }
     .stock-banner {
       border-radius: 10px; padding: 8px 11px; font-size: 13px; font-weight: 700;
@@ -224,6 +235,13 @@
   <!-- TAB 1: VENDER -->
   <section id="tab-vender">
     <span class="label">Toca los productos para armar el pedido</span>
+    <div id="catBar" class="cat-bar">
+      <button type="button" class="cat-pill active" onclick="setCategory('all', this)">Todos</button>
+      <button type="button" class="cat-pill" onclick="setCategory('ponche', this)">🍾 Ponches</button>
+      <button type="button" class="cat-pill" onclick="setCategory('galletas', this)">🍪 Galletas</button>
+      <button type="button" class="cat-pill" onclick="setCategory('cocoa', this)">☕ Hot Cocoa</button>
+      <button type="button" class="cat-pill" onclick="setCategory('cajas', this)">🎁 Cajas</button>
+    </div>
     <div id="productGrid" class="prod-grid"></div>
 
     <div class="card">
@@ -245,24 +263,52 @@
       </div>
       <div class="row2">
         <select id="qSku">
-          <option value="ALEX-LIC-TRAD">Licorera · Tradicional (RD$1,500)</option>
-          <option value="ALEX-LIC-AVEL">Licorera · Avellana (RD$1,500)</option>
-          <option value="ALEX-LIC-PIST">Licorera · Pistacho (RD$1,500)</option>
-          <option value="ALEX-700-TRAD">700 ml · Tradicional (RD$1,600)</option>
-          <option value="ALEX-700-AVEL">700 ml · Avellana (RD$1,600)</option>
-          <option value="ALEX-700-PIST">700 ml · Pistacho (RD$1,600)</option>
-          <option value="ALEX-CAJ3-MIX">Cajita 3 sabores · Pistacho, Avellana, Tradicional (RD$700)</option>
-          <option value="ALEX-CAJ2-TA">Cajita 2 sabores · Tradicional y Avellana (RD$600)</option>
-          <option value="ALEX-CAJ2-PA">Cajita 2 sabores · Pistacho y Avellana (RD$600)</option>
-          <option value="DULCE-CASITA">La Casita · 6 polvorones y 2 brownies (RD$450)</option>
-          <option value="DULCE-FROZEN-BRW">Frozen Christmas · 4 brownies (RD$350)</option>
-          <option value="DULCE-FROZEN-POL">Frozen Christmas · 8 polvorones (RD$350)</option>
-          <option value="DULCE-CLASSIC-BRW">Classic Christmas · 4 brownies (RD$350)</option>
-          <option value="DULCE-CLASSIC-POL">Classic Christmas · 8 polvorones (RD$350)</option>
-          <option value="DULCE-GREEN-BRW">Green Christmas · 4 brownies (RD$350)</option>
-          <option value="DULCE-GREEN-POL">Green Christmas · 8 polvorones (RD$350)</option>
-          <option value="DULCE-WHITE-POL">White Christmas · 8 polvorones (RD$350)</option>
-          <option value="DULCE-CAJA-700">Caja regalo · Botella 700 ml (RD$120)</option>
+          <optgroup label="🍾 Ponches — Botellas y Cajitas">
+            <option value="ALEX-LIC-TRAD">Licorera · Tradicional (RD$1,500)</option>
+            <option value="ALEX-LIC-AVEL">Licorera · Avellana (RD$1,500)</option>
+            <option value="ALEX-LIC-PIST">Licorera · Pistacho (RD$1,500)</option>
+            <option value="ALEX-700-TRAD">700 ml · Tradicional (RD$1,600)</option>
+            <option value="ALEX-700-AVEL">700 ml · Avellana (RD$1,600)</option>
+            <option value="ALEX-700-PIST">700 ml · Pistacho (RD$1,600)</option>
+            <option value="ALEX-CAJ3-MIX">Cajita 3 sabores · Pistacho, Avellana, Tradicional (RD$700)</option>
+            <option value="ALEX-CAJ2-TA">Cajita 2 sabores · Tradicional y Avellana (RD$600)</option>
+            <option value="ALEX-CAJ2-PA">Cajita 2 sabores · Pistacho y Avellana (RD$600)</option>
+          </optgroup>
+          <optgroup label="🍾 Ponches — Galón y 1/2 Galón">
+            <option value="ALEX-GAL-TRAD">Galón · Tradicional (RD$7,600)</option>
+            <option value="ALEX-GAL-AVEL">Galón · Avellana (RD$7,600)</option>
+            <option value="ALEX-GAL-PIST">Galón · Pistacho (RD$7,600)</option>
+            <option value="ALEX-MGAL-TRAD">1/2 Galón · Tradicional (RD$3,800)</option>
+            <option value="ALEX-MGAL-AVEL">1/2 Galón · Avellana (RD$3,800)</option>
+            <option value="ALEX-MGAL-PIST">1/2 Galón · Pistacho (RD$3,800)</option>
+          </optgroup>
+          <optgroup label="🍪 Galletas Cranberry, pistacho, romero y limón">
+            <option value="DULCE-CASITA-CRAN">Casita Gingerbread roja · Galletas Cranberry (RD$350)</option>
+            <option value="DULCE-MERRY-AZUL-CRAN">Cajita Merry Christmas azul · Galletas Cranberry (RD$350)</option>
+            <option value="DULCE-MERRY-VERDE-CRAN">Cajita Merry Christmas verde · Galletas Cranberry (RD$350)</option>
+            <option value="DULCE-LATA-SANTA-R-CRAN">Lata Santa roja · Galletas Cranberry (RD$450)</option>
+            <option value="DULCE-LATA-SANTAS-V-CRAN">Lata Santas verde · Galletas Cranberry (RD$450)</option>
+            <option value="DULCE-LATA-OSO-V-CRAN">Lata verde oso · Galletas Cranberry (RD$450)</option>
+          </optgroup>
+          <optgroup label="☕ Hot Cocoa">
+            <option value="DULCE-MERRY-VERDE-COCOA">Cajita Merry Christmas verde · Hot Cocoa (RD$300)</option>
+            <option value="DULCE-MERRY-AZUL-COCOA">Cajita Merry Christmas azul · Hot Cocoa (RD$300)</option>
+            <option value="DULCE-CASITA-COCOA">Casita Gingerbread roja · Hot Cocoa (RD$300)</option>
+            <option value="DULCE-LATA-SANTAS-V-COCOA">Lata Santas verde · Hot Cocoa (RD$400)</option>
+            <option value="DULCE-LATA-SANTA-R-COCOA">Lata Santa roja · Hot Cocoa (RD$400)</option>
+            <option value="DULCE-LATA-OSO-V-COCOA">Lata verde oso · Hot Cocoa (RD$400)</option>
+          </optgroup>
+          <optgroup label="🎁 Cajas y Ediciones Anteriores">
+            <option value="DULCE-CAJA-700">Caja regalo · Botella 700 ml (RD$120)</option>
+            <option value="DULCE-CASITA">La Casita · 6 polvorones y 2 brownies (RD$450)</option>
+            <option value="DULCE-FROZEN-BRW">Frozen Christmas · 4 brownies (RD$350)</option>
+            <option value="DULCE-FROZEN-POL">Frozen Christmas · 8 polvorones (RD$350)</option>
+            <option value="DULCE-CLASSIC-BRW">Classic Christmas · 4 brownies (RD$350)</option>
+            <option value="DULCE-CLASSIC-POL">Classic Christmas · 8 polvorones (RD$350)</option>
+            <option value="DULCE-GREEN-BRW">Green Christmas · 4 brownies (RD$350)</option>
+            <option value="DULCE-GREEN-POL">Green Christmas · 8 polvorones (RD$350)</option>
+            <option value="DULCE-WHITE-POL">White Christmas · 8 polvorones (RD$350)</option>
+          </optgroup>
         </select>
         <input id="qQty" type="number" inputmode="numeric" value="1" min="1" placeholder="Cant.">
       </div>
@@ -674,25 +720,61 @@
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbw9jYrsPKi-0GsCwpJ2DxJEHa5ekFNaobFvGslVXgameVeYkuElpGxQ8leE0Q0Q6Khe/exec';
 const CATALOG = [
-  { sku: 'ALEX-LIC-TRAD', presentacion: 'Licorera 16.9 oz', sabor: 'Tradicional', precio: 1500, img: './assets/lic-trad.jpg' },
-  { sku: 'ALEX-LIC-AVEL', presentacion: 'Licorera 16.9 oz', sabor: 'Avellana',    precio: 1500, img: './assets/lic-avel.jpg' },
-  { sku: 'ALEX-LIC-PIST', presentacion: 'Licorera 16.9 oz', sabor: 'Pistacho',    precio: 1500, img: './assets/lic-pist.jpg' },
-  { sku: 'ALEX-700-TRAD', presentacion: '700 ml',           sabor: 'Tradicional', precio: 1600, img: './assets/700-trad.jpg' },
-  { sku: 'ALEX-700-AVEL', presentacion: '700 ml',           sabor: 'Avellana',    precio: 1600, img: './assets/700-avel.jpg' },
-  { sku: 'ALEX-700-PIST', presentacion: '700 ml',           sabor: 'Pistacho',    precio: 1600, img: './assets/700-pist.jpg' },
-  { sku: 'ALEX-CAJ3-MIX', presentacion: 'Cajita 3 sabores', sabor: 'Pistacho, Avellana, Tradicional', precio: 700, img: './assets/caj-3-sabores.jpg', sub: 'Pistacho, Avellana y Tradicional', noAlert: true },
-  { sku: 'ALEX-CAJ2-TA',  presentacion: 'Cajita 2 sabores', sabor: 'Tradicional y Avellana',          precio: 600, img: './assets/caj-2-trad-avel.jpg', sub: 'Tradicional y Avellana', noAlert: true },
-  { sku: 'ALEX-CAJ2-PA',  presentacion: 'Cajita 2 sabores', sabor: 'Pistacho y Avellana',             precio: 600, img: './assets/caj-2-pist-avel.jpg', sub: 'Pistacho y Avellana', noAlert: true },
-  { sku: 'DULCE-CASITA',      presentacion: 'La Casita',        sabor: '6 polvorones y 2 brownies', precio: 450, img: './assets/casita.jpg',        sub: '6 polvorones y 2 brownies', noAlert: true, contain: true },
-  { sku: 'DULCE-FROZEN-BRW',  presentacion: 'Frozen Christmas', sabor: '4 brownies',                precio: 350, img: './assets/candy-frozen.jpg',  sub: '4 brownies',                noAlert: true, contain: true },
-  { sku: 'DULCE-FROZEN-POL',  presentacion: 'Frozen Christmas', sabor: '8 polvorones',              precio: 350, img: './assets/candy-frozen.jpg',  sub: '8 polvorones',              noAlert: true, contain: true },
-  { sku: 'DULCE-CLASSIC-BRW', presentacion: 'Classic Christmas',sabor: '4 brownies',                precio: 350, img: './assets/candy-classic.jpg', sub: '4 brownies',                noAlert: true, contain: true },
-  { sku: 'DULCE-CLASSIC-POL', presentacion: 'Classic Christmas',sabor: '8 polvorones',              precio: 350, img: './assets/candy-classic.jpg', sub: '8 polvorones',              noAlert: true, contain: true },
-  { sku: 'DULCE-GREEN-BRW',   presentacion: 'Green Christmas',  sabor: '4 brownies',                precio: 350, img: './assets/candy-green.jpg',   sub: '4 brownies',                noAlert: true, contain: true },
-  { sku: 'DULCE-GREEN-POL',   presentacion: 'Green Christmas',  sabor: '8 polvorones',              precio: 350, img: './assets/candy-green.jpg',   sub: '8 polvorones',              noAlert: true, contain: true },
-  { sku: 'DULCE-WHITE-POL',   presentacion: 'White Christmas',  sabor: '8 polvorones',              precio: 350, img: './assets/candy-white.jpg',   sub: '8 polvorones',              noAlert: true, contain: true },
-  { sku: 'DULCE-CAJA-700',    presentacion: 'Caja regalo',      sabor: 'Botella 700 ml',            precio: 120, img: './assets/caja-regalo-700.jpg', sub: 'Para botella 700 ml',     noAlert: true, contain: true }
+  // Ponches — Botellas
+  { sku: 'ALEX-LIC-TRAD', presentacion: 'Licorera 16.9 oz', sabor: 'Tradicional', precio: 1500, img: './assets/lic-trad.jpg', cat: 'ponche' },
+  { sku: 'ALEX-LIC-AVEL', presentacion: 'Licorera 16.9 oz', sabor: 'Avellana',    precio: 1500, img: './assets/lic-avel.jpg', cat: 'ponche' },
+  { sku: 'ALEX-LIC-PIST', presentacion: 'Licorera 16.9 oz', sabor: 'Pistacho',    precio: 1500, img: './assets/lic-pist.jpg', cat: 'ponche' },
+  { sku: 'ALEX-700-TRAD', presentacion: '700 ml',           sabor: 'Tradicional', precio: 1600, img: './assets/700-trad.jpg', cat: 'ponche' },
+  { sku: 'ALEX-700-AVEL', presentacion: '700 ml',           sabor: 'Avellana',    precio: 1600, img: './assets/700-avel.jpg', cat: 'ponche' },
+  { sku: 'ALEX-700-PIST', presentacion: '700 ml',           sabor: 'Pistacho',    precio: 1600, img: './assets/700-pist.jpg', cat: 'ponche' },
+
+  // Galletas Cranberry, pistacho, romero y limón
+  { sku: 'DULCE-CASITA-CRAN',        presentacion: 'Casita Gingerbread roja',      sabor: 'Galletas Cranberry, pistacho, romero y limón', precio: 350, img: './assets/casita.jpg',            sub: 'Galletas Cranberry, pistacho, romero y limón', cat: 'galletas', noAlert: true, contain: true },
+  { sku: 'DULCE-MERRY-AZUL-CRAN',    presentacion: 'Cajita Merry Christmas azul',  sabor: 'Galletas Cranberry, pistacho, romero y limón', precio: 350, img: './assets/merry-azul.jpg',        sub: 'Galletas Cranberry, pistacho, romero y limón', cat: 'galletas', noAlert: true, contain: true },
+  { sku: 'DULCE-MERRY-VERDE-CRAN',   presentacion: 'Cajita Merry Christmas verde', sabor: 'Galletas Cranberry, pistacho, romero y limón', precio: 350, img: './assets/merry-verde.jpg',       sub: 'Galletas Cranberry, pistacho, romero y limón', cat: 'galletas', noAlert: true, contain: true },
+  { sku: 'DULCE-LATA-SANTA-R-CRAN',  presentacion: 'Lata Santa roja',              sabor: 'Galletas Cranberry, pistacho, romero y limón', precio: 450, img: './assets/lata-santa-roja.jpg',   sub: 'Galletas Cranberry, pistacho, romero y limón', cat: 'galletas', noAlert: true, contain: true },
+  { sku: 'DULCE-LATA-SANTAS-V-CRAN', presentacion: 'Lata Santas verde',            sabor: 'Galletas Cranberry, pistacho, romero y limón', precio: 450, img: './assets/lata-santas-verde.jpg', sub: 'Galletas Cranberry, pistacho, romero y limón', cat: 'galletas', noAlert: true, contain: true },
+  { sku: 'DULCE-LATA-OSO-V-CRAN',    presentacion: 'Lata verde oso',               sabor: 'Galletas Cranberry, pistacho, romero y limón', precio: 450, img: './assets/lata-verde-oso.jpg',    sub: 'Galletas Cranberry, pistacho, romero y limón', cat: 'galletas', noAlert: true, contain: true },
+
+  // Hot Cocoa
+  { sku: 'DULCE-MERRY-VERDE-COCOA',   presentacion: 'Cajita Merry Christmas verde', sabor: 'Hot Cocoa', precio: 300, img: './assets/merry-verde.jpg',       sub: 'Hot Cocoa', cat: 'cocoa', noAlert: true, contain: true },
+  { sku: 'DULCE-MERRY-AZUL-COCOA',    presentacion: 'Cajita Merry Christmas azul',  sabor: 'Hot Cocoa', precio: 300, img: './assets/merry-azul.jpg',        sub: 'Hot Cocoa', cat: 'cocoa', noAlert: true, contain: true },
+  { sku: 'DULCE-LATA-SANTAS-V-COCOA', presentacion: 'Lata Santas verde',            sabor: 'Hot Cocoa', precio: 400, img: './assets/lata-santas-verde.jpg', sub: 'Hot Cocoa', cat: 'cocoa', noAlert: true, contain: true },
+  { sku: 'DULCE-LATA-SANTA-R-COCOA',  presentacion: 'Lata Santa roja',              sabor: 'Hot Cocoa', precio: 400, img: './assets/lata-santa-roja.jpg',   sub: 'Hot Cocoa', cat: 'cocoa', noAlert: true, contain: true },
+  { sku: 'DULCE-CASITA-COCOA',        presentacion: 'Casita Gingerbread roja',      sabor: 'Hot Cocoa', precio: 300, img: './assets/casita.jpg',            sub: 'Hot Cocoa', cat: 'cocoa', noAlert: true, contain: true },
+  { sku: 'DULCE-LATA-OSO-V-COCOA',    presentacion: 'Lata verde oso',               sabor: 'Hot Cocoa', precio: 400, img: './assets/lata-verde-oso.jpg',    sub: 'Hot Cocoa', cat: 'cocoa', noAlert: true, contain: true },
+
+  // Ponches — Galón y 1/2 Galón (por pedido)
+  { sku: 'ALEX-GAL-TRAD',  presentacion: 'Galón',     sabor: 'Tradicional', precio: 7600, img: './assets/galon.jpg', cat: 'ponche', noAlert: true, onDemand: true, contain: true },
+  { sku: 'ALEX-GAL-AVEL',  presentacion: 'Galón',     sabor: 'Avellana',    precio: 7600, img: './assets/galon.jpg', cat: 'ponche', noAlert: true, onDemand: true, contain: true },
+  { sku: 'ALEX-GAL-PIST',  presentacion: 'Galón',     sabor: 'Pistacho',    precio: 7600, img: './assets/galon.jpg', cat: 'ponche', noAlert: true, onDemand: true, contain: true },
+  { sku: 'ALEX-MGAL-TRAD', presentacion: '1/2 Galón', sabor: 'Tradicional', precio: 3800, img: './assets/galon.jpg', cat: 'ponche', noAlert: true, onDemand: true, contain: true },
+  { sku: 'ALEX-MGAL-AVEL', presentacion: '1/2 Galón', sabor: 'Avellana',    precio: 3800, img: './assets/galon.jpg', cat: 'ponche', noAlert: true, onDemand: true, contain: true },
+  { sku: 'ALEX-MGAL-PIST', presentacion: '1/2 Galón', sabor: 'Pistacho',    precio: 3800, img: './assets/galon.jpg', cat: 'ponche', noAlert: true, onDemand: true, contain: true },
+
+  // Ponches — Cajitas minis & Caja regalo
+  { sku: 'ALEX-CAJ3-MIX', presentacion: 'Cajita 3 sabores', sabor: 'Pistacho, Avellana, Tradicional', precio: 700, img: './assets/caj-3-sabores.jpg',   sub: 'Pistacho, Avellana y Tradicional', cat: 'ponche', noAlert: true },
+  { sku: 'ALEX-CAJ2-TA',  presentacion: 'Cajita 2 sabores', sabor: 'Tradicional y Avellana',          precio: 600, img: './assets/caj-2-trad-avel.jpg', sub: 'Tradicional y Avellana',           cat: 'ponche', noAlert: true },
+  { sku: 'ALEX-CAJ2-PA',  presentacion: 'Cajita 2 sabores', sabor: 'Pistacho y Avellana',             precio: 600, img: './assets/caj-2-pist-avel.jpg', sub: 'Pistacho y Avellana',              cat: 'ponche', noAlert: true },
+  { sku: 'DULCE-CAJA-700', presentacion: 'Caja regalo',     sabor: 'Botella 700 ml',                  precio: 120, img: './assets/caja-regalo-700.jpg', sub: 'Para botella 700 ml',              cat: 'cajas',  noAlert: true, contain: true },
+
+  // Ediciones anteriores (polvorones / brownies)
+  { sku: 'DULCE-CASITA',      presentacion: 'La Casita',         sabor: '6 polvorones y 2 brownies', precio: 450, img: './assets/casita.jpg',        sub: '6 polvorones y 2 brownies', cat: 'cajas', noAlert: true, contain: true },
+  { sku: 'DULCE-FROZEN-BRW',  presentacion: 'Frozen Christmas',  sabor: '4 brownies',                precio: 350, img: './assets/candy-frozen.jpg',  sub: '4 brownies',                cat: 'cajas', noAlert: true, contain: true },
+  { sku: 'DULCE-FROZEN-POL',  presentacion: 'Frozen Christmas',  sabor: '8 polvorones',              precio: 350, img: './assets/candy-frozen.jpg',  sub: '8 polvorones',              cat: 'cajas', noAlert: true, contain: true },
+  { sku: 'DULCE-CLASSIC-BRW', presentacion: 'Classic Christmas', sabor: '4 brownies',                precio: 350, img: './assets/candy-classic.jpg', sub: '4 brownies',                cat: 'cajas', noAlert: true, contain: true },
+  { sku: 'DULCE-CLASSIC-POL', presentacion: 'Classic Christmas', sabor: '8 polvorones',              precio: 350, img: './assets/candy-classic.jpg', sub: '8 polvorones',              cat: 'cajas', noAlert: true, contain: true },
+  { sku: 'DULCE-GREEN-BRW',   presentacion: 'Green Christmas',   sabor: '4 brownies',                precio: 350, img: './assets/candy-green.jpg',   sub: '4 brownies',                cat: 'cajas', noAlert: true, contain: true },
+  { sku: 'DULCE-GREEN-POL',   presentacion: 'Green Christmas',   sabor: '8 polvorones',              precio: 350, img: './assets/candy-green.jpg',   sub: '8 polvorones',              cat: 'cajas', noAlert: true, contain: true },
+  { sku: 'DULCE-WHITE-POL',   presentacion: 'White Christmas',   sabor: '8 polvorones',              precio: 350, img: './assets/candy-white.jpg',   sub: '8 polvorones',              cat: 'cajas', noAlert: true, contain: true }
 ];
+let activeCategory = 'all';
+function setCategory(cat, btn) {
+  activeCategory = cat;
+  document.querySelectorAll('#catBar .cat-pill').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderProductGrid();
+}
 
 localStorage.removeItem('alex_pin');
 let PIN = '';
@@ -896,7 +978,7 @@ function renderReports() {
 
   const restock = (state.inventory || []).filter(i => {
     const p = CATALOG.find(c => c.sku === i.sku);
-    if (!p) return false;
+    if (!p || p.onDemand) return false;
     return p.noAlert ? i.stockActual <= 0 : i.stockActual <= LOW_STOCK_LIMIT;
   });
   const rawLow = (state.rawMaterials || []).filter(m => m.stock <= m.minimo);
@@ -946,21 +1028,23 @@ async function generateReportPdfAction() {
 }
 
 const LOW_STOCK_LIMIT = 5;
-function stockMeta(stock, noAlert) {
+function stockMeta(stock, noAlert, onDemand) {
   const n = Number(stock);
   if (isNaN(n)) return { cls: 'st-ok', badge: '—', banner: 'Sincronizando stock...' };
+  if (onDemand && n <= 0) return { cls: 'st-order', badge: 'Por pedido', banner: '📦 Disponible por pedido (marca Entrega futura o usa Cotizar)' };
   if (n <= 0) return { cls: 'st-bad', badge: 'Agotado', banner: noAlert ? '🔴 Edición limitada agotada' : '🔴 Stock en 0 (carga en 📦 Stock si tienes físicas)' };
   if (!noAlert && n <= LOW_STOCK_LIMIT) return { cls: 'st-warn', badge: '⚠️ ' + n, banner: `⚠️ Quedan solo ${n} botella${n===1?'':'s'} — reponer pronto` };
   return { cls: 'st-ok', badge: `${n} disp.`, banner: noAlert ? `✨ ${n} disponible${n===1?'':'s'} (edición limitada)` : `✅ ${n} botellas disponibles` };
 }
 
 function renderProductGrid() {
-  document.getElementById('productGrid').innerHTML = CATALOG.map(p => {
+  const items = activeCategory === 'all' ? CATALOG : CATALOG.filter(p => p.cat === activeCategory);
+  document.getElementById('productGrid').innerHTML = items.map(p => {
     const inv = state.inventory.find(i => i.sku === p.sku);
     const price = inv ? inv.precio : p.precio;
     const stock = inv ? inv.stockActual : null;
-    const m = stockMeta(stock, !!p.noAlert);
-    const emptyCls = (stock !== null && stock <= 0) ? 'is-empty' : '';
+    const m = stockMeta(stock, !!p.noAlert, !!p.onDemand);
+    const emptyCls = (!p.onDemand && stock !== null && stock <= 0) ? 'is-empty' : '';
     const inCart = cart.filter(c => c.sku === p.sku).reduce((a, c) => a + c.cantidad, 0);
     return `
       <button type="button" class="prod-card ${emptyCls}" onclick="openSaleModal('${p.sku}')">
@@ -982,7 +1066,7 @@ function updateModalBanner() {
   const p = CATALOG.find(x => x.presentacion === form.presentacion && x.sabor === form.sabor);
   const inv = state.inventory.find(i => i.presentacion === form.presentacion && i.sabor === form.sabor);
   const stock = inv ? inv.stockActual : null;
-  const m = stockMeta(stock, !!(p && p.noAlert));
+  const m = stockMeta(stock, !!(p && p.noAlert), !!(p && p.onDemand));
   const el = document.getElementById('mStockBanner');
   el.className = 'stock-banner ' + m.cls;
   const alreadyInCart = cart.filter(c => c.sku === form.sku).reduce((a, c) => a + c.cantidad, 0);
@@ -998,7 +1082,10 @@ function openSaleModal(sku) {
   const p = CATALOG.find(x => x.sku === sku);
   const inv = state.inventory.find(i => i.sku === sku);
   form.sku = p.sku; form.presentacion = p.presentacion; form.sabor = p.sabor; form.qty = 1;
-  document.getElementById('mImg').src = p.img;
+  const mImg = document.getElementById('mImg');
+  mImg.src = p.img;
+  mImg.style.objectFit = p.contain ? 'contain' : 'cover';
+  mImg.style.background = p.contain ? '#FFFFFF' : '#F6E9D7';
   document.getElementById('mTitle').textContent = p.presentacion;
   document.getElementById('mSub').textContent = p.sub || ('Sabor ' + p.sabor);
   document.getElementById('qtyVal').textContent = '1';
@@ -1365,7 +1452,7 @@ function copyQuoteWhatsApp() {
   if (!quoteLines.length) return toast('Agrega al menos un producto');
   const cli = document.getElementById('qCliente').value.trim() || 'Cliente';
   const { sub, adj, tot } = calcQuoteTotals();
-  const linesTxt = quoteLines.map(l => `• ${l.qty}x Alexander ${l.label} — ${fmt(l.sub)}`).join('\n');
+  const linesTxt = quoteLines.map(l => `• ${l.qty}x ${String(l.sku || '').startsWith('ALEX-') ? 'Alexander ' : ''}${l.label} — ${fmt(l.sub)}`).join('\n');
   const adjTxt = adj !== 0 ? `\nAjuste: ${fmt(adj)}` : '';
   const msg = `🎄 *Cotización Alexander — Dulce Navidad*\nCliente: ${cli}\n\n${linesTxt}\n\nSubtotal: ${fmt(sub)}${adjTxt}\n*Total: ${fmt(tot)}*\n\n🏦 *BANCO POPULAR*\nTitular: Zitrone Sweet & Salty\nNúmero de cuenta: 830506408\nRNC: 132550331\n\nUna vez realizada la transferencia, compártenos el comprobante para trabajar tu pedido.\n\nCon cariño,\nGloria & Ana ❤️`;
   navigator.clipboard?.writeText(msg).then(() => toast('Cotización copiada para WhatsApp')).catch(() => alert(msg));
