@@ -1481,7 +1481,7 @@ function renderQuotePreview() {
   else if (mode === 'itbis') adjLabel = 'ITBIS 18%';
   document.getElementById('qAdjLabel').textContent = adjLabel;
   document.getElementById('qSub').textContent = fmt(sub);
-  document.getElementById('qAdj').textContent = fmt(adj);
+  document.getElementById('qAdj').textContent = adj === 0 ? fmt(0) : (adj < 0 ? '-' : '+') + fmt(Math.abs(adj));
   document.getElementById('qTot').textContent = fmt(tot);
 }
 function copyQuoteWhatsApp() {
