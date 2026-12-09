@@ -761,7 +761,7 @@ function toast(msg) {
 }
 
 renderProductGrid();
-populateQuoteSkuOptions();
+try { populateQuoteSkuOptions(); } catch (err) { console.warn('No se pudo cargar la lista de cotizar:', err); }
 
 function unlock() {
   const v = document.getElementById('pinInput').value.trim();
@@ -1415,20 +1415,20 @@ async function submitSale() {
 }
 
 // COTIZACIONES
-const QUOTE_GROUP_LABELS = { ponche: '🍾 Ponches y Botellas', galletas: '🍪 Galletas', cocoa: '☕ Hot Cocoa', cajas: '🎁 Cajas y Ediciones Anteriores' };
 function populateQuoteSkuOptions() {
+  const GROUP_LABELS = { ponche: '🍾 Ponches y Botellas', galletas: '🍪 Galletas', cocoa: '☕ Hot Cocoa', cajas: '🎁 Cajas y Ediciones Anteriores' };
   const sel = document.getElementById('qSku');
   if (!sel) return;
   const prev = sel.value;
   const groups = {};
   CATALOG.forEach(p => { (groups[p.cat] = groups[p.cat] || []).push(p); });
-  sel.innerHTML = Object.keys(QUOTE_GROUP_LABELS).filter(cat => groups[cat]).map(cat => {
+  sel.innerHTML = Object.keys(GROUP_LABELS).filter(cat => groups[cat]).map(cat => {
     const opts = groups[cat].map(p => {
       const inv = state.inventory.find(i => i.sku === p.sku);
       const price = inv && Number(inv.precio) ? Number(inv.precio) : p.precio;
       return `<option value="${p.sku}">${p.presentacion} · ${p.sabor} (${fmt(price)})${p.onDemand ? ' · por pedido' : ''}</option>`;
     }).join('');
-    return `<optgroup label="${QUOTE_GROUP_LABELS[cat]}">${opts}</optgroup>`;
+    return `<optgroup label="${GROUP_LABELS[cat]}">${opts}</optgroup>`;
   }).join('');
   if (prev && CATALOG.some(p => p.sku === prev)) sel.value = prev;
 }
