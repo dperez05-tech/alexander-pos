@@ -262,54 +262,7 @@
         <input id="qWhatsapp" type="tel" inputmode="tel" placeholder="📱 WhatsApp (opcional)">
       </div>
       <div class="row2">
-        <select id="qSku">
-          <optgroup label="🍾 Ponches — Botellas y Cajitas">
-            <option value="ALEX-LIC-TRAD">Licorera · Tradicional (RD$1,500)</option>
-            <option value="ALEX-LIC-AVEL">Licorera · Avellana (RD$1,500)</option>
-            <option value="ALEX-LIC-PIST">Licorera · Pistacho (RD$1,500)</option>
-            <option value="ALEX-700-TRAD">700 ml · Tradicional (RD$1,600)</option>
-            <option value="ALEX-700-AVEL">700 ml · Avellana (RD$1,600)</option>
-            <option value="ALEX-700-PIST">700 ml · Pistacho (RD$1,600)</option>
-            <option value="ALEX-CAJ3-MIX">Cajita 3 sabores · Pistacho, Avellana, Tradicional (RD$700)</option>
-            <option value="ALEX-CAJ2-TA">Cajita 2 sabores · Tradicional y Avellana (RD$600)</option>
-            <option value="ALEX-CAJ2-PA">Cajita 2 sabores · Pistacho y Avellana (RD$600)</option>
-          </optgroup>
-          <optgroup label="🍾 Ponches — Galón y 1/2 Galón">
-            <option value="ALEX-GAL-TRAD">Galón · Tradicional (RD$7,600)</option>
-            <option value="ALEX-GAL-AVEL">Galón · Avellana (RD$7,600)</option>
-            <option value="ALEX-GAL-PIST">Galón · Pistacho (RD$7,600)</option>
-            <option value="ALEX-MGAL-TRAD">1/2 Galón · Tradicional (RD$3,800)</option>
-            <option value="ALEX-MGAL-AVEL">1/2 Galón · Avellana (RD$3,800)</option>
-            <option value="ALEX-MGAL-PIST">1/2 Galón · Pistacho (RD$3,800)</option>
-          </optgroup>
-          <optgroup label="🍪 Galletas Cranberry, pistacho, romero y limón">
-            <option value="DULCE-CASITA-CRAN">Casita Gingerbread roja · Galletas Cranberry (RD$350)</option>
-            <option value="DULCE-MERRY-AZUL-CRAN">Cajita Merry Christmas azul · Galletas Cranberry (RD$350)</option>
-            <option value="DULCE-MERRY-VERDE-CRAN">Cajita Merry Christmas verde · Galletas Cranberry (RD$350)</option>
-            <option value="DULCE-LATA-SANTA-R-CRAN">Lata Santa roja · Galletas Cranberry (RD$450)</option>
-            <option value="DULCE-LATA-SANTAS-V-CRAN">Lata Santas verde · Galletas Cranberry (RD$450)</option>
-            <option value="DULCE-LATA-OSO-V-CRAN">Lata verde oso · Galletas Cranberry (RD$450)</option>
-          </optgroup>
-          <optgroup label="☕ Hot Cocoa">
-            <option value="DULCE-MERRY-VERDE-COCOA">Cajita Merry Christmas verde · Hot Cocoa (RD$300)</option>
-            <option value="DULCE-MERRY-AZUL-COCOA">Cajita Merry Christmas azul · Hot Cocoa (RD$300)</option>
-            <option value="DULCE-CASITA-COCOA">Casita Gingerbread roja · Hot Cocoa (RD$300)</option>
-            <option value="DULCE-LATA-SANTAS-V-COCOA">Lata Santas verde · Hot Cocoa (RD$400)</option>
-            <option value="DULCE-LATA-SANTA-R-COCOA">Lata Santa roja · Hot Cocoa (RD$400)</option>
-            <option value="DULCE-LATA-OSO-V-COCOA">Lata verde oso · Hot Cocoa (RD$400)</option>
-          </optgroup>
-          <optgroup label="🎁 Cajas y Ediciones Anteriores">
-            <option value="DULCE-CAJA-700">Caja regalo · Botella 700 ml (RD$120)</option>
-            <option value="DULCE-CASITA">La Casita · 6 polvorones y 2 brownies (RD$450)</option>
-            <option value="DULCE-FROZEN-BRW">Frozen Christmas · 4 brownies (RD$350)</option>
-            <option value="DULCE-FROZEN-POL">Frozen Christmas · 8 polvorones (RD$350)</option>
-            <option value="DULCE-CLASSIC-BRW">Classic Christmas · 4 brownies (RD$350)</option>
-            <option value="DULCE-CLASSIC-POL">Classic Christmas · 8 polvorones (RD$350)</option>
-            <option value="DULCE-GREEN-BRW">Green Christmas · 4 brownies (RD$350)</option>
-            <option value="DULCE-GREEN-POL">Green Christmas · 8 polvorones (RD$350)</option>
-            <option value="DULCE-WHITE-POL">White Christmas · 8 polvorones (RD$350)</option>
-          </optgroup>
-        </select>
+        <select id="qSku"></select>
         <input id="qQty" type="number" inputmode="numeric" value="1" min="1" placeholder="Cant.">
       </div>
       <button type="button" class="btn-outline" style="width:100%;margin-bottom:12px;padding:10px;" onclick="addQuoteLine()">+ Agregar a la cotización</button>
@@ -317,17 +270,21 @@
 
       <span class="label">Ajuste / Entrega</span>
       <div class="row2">
-        <select id="qAjuste" onchange="renderQuotePreview()">
+        <select id="qAjuste" onchange="updateQuoteAdjustUI(); renderQuotePreview()">
           <option value="none">Sin ajuste</option>
           <option value="desc5">Descuento 5%</option>
           <option value="desc10">Descuento 10%</option>
+          <option value="desc_unit">Descuento por unidad (RD$)</option>
+          <option value="desc_custom">Descuento monto fijo (RD$)</option>
           <option value="itbis">+ 18% ITBIS</option>
         </select>
         <input id="qEntrega" type="date" placeholder="Entrega prevista">
       </div>
+      <input id="qUnitDiscountInput" type="number" inputmode="numeric" class="hidden" placeholder="Descuento por unidad en RD$ (ej. 100)" oninput="renderQuotePreview()">
+      <input id="qCustomDiscountInput" type="number" inputmode="numeric" class="hidden" placeholder="Monto de descuento en RD$" oninput="renderQuotePreview()">
       <div style="background:#FFFDF8;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);"><span>Subtotal</span><span id="qSub">RD$0</span></div>
-        <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);"><span>Ajuste</span><span id="qAdj">RD$0</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);"><span id="qAdjLabel">Ajuste</span><span id="qAdj">RD$0</span></div>
         <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:800;color:var(--green);margin-top:4px;"><span>Total Cotizado</span><span id="qTot">RD$0</span></div>
       </div>
 
@@ -581,10 +538,12 @@
       <option value="desc5">🏷️ Descuento 5%</option>
       <option value="desc10">🏷️ Descuento 10%</option>
       <option value="desc_custom">🏷️ Descuento monto fijo (RD$)</option>
+      <option value="desc_unit">🏷️ Descuento por unidad (RD$)</option>
       <option value="regalo">🎁 Regalo / Cortesía (RD$0)</option>
       <option value="merma">⚠️ Merma / Daño (RD$0)</option>
     </select>
     <input id="customDiscountInput" type="number" inputmode="numeric" class="hidden" placeholder="Monto de descuento en RD$" oninput="updateCheckoutTotal()">
+    <input id="unitDiscountInput" type="number" inputmode="numeric" class="hidden" placeholder="Descuento por unidad en RD$ (ej. 100)" oninput="updateCheckoutTotal()">
     <label id="itbisWrap" style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#175CD3;background:#EFF8FF;border:1px solid #B2DDFF;border-radius:10px;padding:8px 10px;margin-bottom:10px;cursor:pointer;">
       <input id="itbisCheck" type="checkbox" style="width:17px;height:17px;margin:0;accent-color:#175CD3;" onchange="updateCheckoutTotal()">
       <span>🧾 Agregar +18% ITBIS</span>
@@ -802,6 +761,7 @@ function toast(msg) {
 }
 
 renderProductGrid();
+populateQuoteSkuOptions();
 
 function unlock() {
   const v = document.getElementById('pinInput').value.trim();
@@ -1206,6 +1166,7 @@ function openCheckoutModal(opts) {
   if (!(opts && opts.preserveAdjust)) {
     document.getElementById('saleAdjustSelect').value = 'venta';
     document.getElementById('customDiscountInput').value = '';
+    document.getElementById('unitDiscountInput').value = '';
     document.getElementById('itbisCheck').checked = false;
   }
   document.getElementById('deliveryBox').classList.toggle('hidden', !convertingQuoteRow);
@@ -1228,6 +1189,12 @@ function calcCheckoutPricing() {
     discount = round2(Math.min(subtotal, raw));
     if (discount > 0) parts.push(`Descuento (-${fmt(discount)})`);
   }
+  else if (mode === 'desc_unit') {
+    const perUnit = Math.max(0, Number(document.getElementById('unitDiscountInput').value) || 0);
+    const units = cartTotals().count;
+    discount = round2(Math.min(subtotal, perUnit * units));
+    if (discount > 0) parts.push(`Desc. ${fmt(perUnit)}/unidad × ${units} (-${fmt(discount)})`);
+  }
   const netBase = Math.max(0, round2(subtotal - discount));
   const hasItbis = document.getElementById('itbisCheck').checked;
   const itbis = hasItbis ? round2(netBase * 0.18) : 0;
@@ -1240,6 +1207,7 @@ function updateCheckoutUI() {
   const mode = document.getElementById('saleAdjustSelect').value;
   const isNoRev = (mode === 'regalo' || mode === 'merma');
   document.getElementById('customDiscountInput').classList.toggle('hidden', mode !== 'desc_custom');
+  document.getElementById('unitDiscountInput').classList.toggle('hidden', mode !== 'desc_unit');
   document.getElementById('itbisWrap').classList.toggle('hidden', isNoRev);
   document.getElementById('paymentRow').classList.toggle('hidden', isNoRev);
   document.getElementById('futureDeliveryWrap').classList.toggle('hidden', isNoRev);
@@ -1413,6 +1381,7 @@ async function submitSale() {
       form.salePhoto = ''; form.porConfirmar = false;
       document.getElementById('saleAdjustSelect').value = 'venta';
       document.getElementById('customDiscountInput').value = '';
+      document.getElementById('unitDiscountInput').value = '';
       document.getElementById('itbisCheck').checked = false;
       document.getElementById('saleCommentInput').value = '';
       document.getElementById('futureDeliveryCheck').checked = false;
@@ -1446,6 +1415,28 @@ async function submitSale() {
 }
 
 // COTIZACIONES
+const QUOTE_GROUP_LABELS = { ponche: '🍾 Ponches y Botellas', galletas: '🍪 Galletas', cocoa: '☕ Hot Cocoa', cajas: '🎁 Cajas y Ediciones Anteriores' };
+function populateQuoteSkuOptions() {
+  const sel = document.getElementById('qSku');
+  if (!sel) return;
+  const prev = sel.value;
+  const groups = {};
+  CATALOG.forEach(p => { (groups[p.cat] = groups[p.cat] || []).push(p); });
+  sel.innerHTML = Object.keys(QUOTE_GROUP_LABELS).filter(cat => groups[cat]).map(cat => {
+    const opts = groups[cat].map(p => {
+      const inv = state.inventory.find(i => i.sku === p.sku);
+      const price = inv && Number(inv.precio) ? Number(inv.precio) : p.precio;
+      return `<option value="${p.sku}">${p.presentacion} · ${p.sabor} (${fmt(price)})${p.onDemand ? ' · por pedido' : ''}</option>`;
+    }).join('');
+    return `<optgroup label="${QUOTE_GROUP_LABELS[cat]}">${opts}</optgroup>`;
+  }).join('');
+  if (prev && CATALOG.some(p => p.sku === prev)) sel.value = prev;
+}
+function updateQuoteAdjustUI() {
+  const mode = document.getElementById('qAjuste').value;
+  document.getElementById('qUnitDiscountInput').classList.toggle('hidden', mode !== 'desc_unit');
+  document.getElementById('qCustomDiscountInput').classList.toggle('hidden', mode !== 'desc_custom');
+}
 function addQuoteLine() {
   const sku = document.getElementById('qSku').value;
   const qty = Math.max(1, Number(document.getElementById('qQty').value) || 1);
@@ -1459,12 +1450,22 @@ function addQuoteLine() {
 function removeQuoteLine(idx) { quoteLines.splice(idx, 1); renderQuotePreview(); }
 function calcQuoteTotals() {
   const sub = quoteLines.reduce((a, l) => a + l.sub, 0);
+  const units = quoteLines.reduce((a, l) => a + l.qty, 0);
   const mode = document.getElementById('qAjuste').value;
   let adj = 0;
   if (mode === 'desc5') adj = -sub * 0.05;
   else if (mode === 'desc10') adj = -sub * 0.10;
+  else if (mode === 'desc_unit') {
+    const perUnit = Math.max(0, Number(document.getElementById('qUnitDiscountInput').value) || 0);
+    adj = -Math.min(sub, perUnit * units);
+  }
+  else if (mode === 'desc_custom') {
+    const raw = Math.max(0, Number(document.getElementById('qCustomDiscountInput').value) || 0);
+    adj = -Math.min(sub, raw);
+  }
   else if (mode === 'itbis') adj = sub * 0.18;
-  return { sub, adj, tot: sub + adj, units: quoteLines.reduce((a, l) => a + l.qty, 0) };
+  adj = round2(adj);
+  return { sub, adj, tot: round2(sub + adj), units };
 }
 function renderQuotePreview() {
   document.getElementById('qLines').innerHTML = quoteLines.map((l, idx) => `
@@ -1472,7 +1473,13 @@ function renderQuotePreview() {
       <span style="font-size:13px">${l.qty}x ${l.label} (${fmt(l.unit)})</span>
       <div><strong>${fmt(l.sub)}</strong> <button type="button" onclick="removeQuoteLine(${idx})" style="border:none;background:none;color:#B42318;font-weight:700;cursor:pointer;">✕</button></div>
     </div>`).join('');
-  const { sub, adj, tot } = calcQuoteTotals();
+  const { sub, adj, tot, units } = calcQuoteTotals();
+  const mode = document.getElementById('qAjuste').value;
+  let adjLabel = 'Ajuste';
+  if (mode === 'desc_unit') adjLabel = `Descuento ${fmt(Math.max(0, Number(document.getElementById('qUnitDiscountInput').value) || 0))}/unidad × ${units}`;
+  else if (mode === 'desc_custom') adjLabel = 'Descuento fijo';
+  else if (mode === 'itbis') adjLabel = 'ITBIS 18%';
+  document.getElementById('qAdjLabel').textContent = adjLabel;
   document.getElementById('qSub').textContent = fmt(sub);
   document.getElementById('qAdj').textContent = fmt(adj);
   document.getElementById('qTot').textContent = fmt(tot);
@@ -1482,7 +1489,7 @@ function copyQuoteWhatsApp() {
   const cli = document.getElementById('qCliente').value.trim() || 'Cliente';
   const { sub, adj, tot } = calcQuoteTotals();
   const linesTxt = quoteLines.map(l => `• ${l.qty}x ${String(l.sku || '').startsWith('ALEX-') ? 'Alexander ' : ''}${l.label} — ${fmt(l.sub)}`).join('\n');
-  const adjTxt = adj !== 0 ? `\nAjuste: ${fmt(adj)}` : '';
+  const adjTxt = adj !== 0 ? `\n${adj < 0 ? 'Descuento' : 'ITBIS'}: ${fmt(adj)}` : '';
   const msg = `🎄 *Cotización Alexander — Dulce Navidad*\nCliente: ${cli}\n\n${linesTxt}\n\nSubtotal: ${fmt(sub)}${adjTxt}\n*Total: ${fmt(tot)}*\n\n🏦 *BANCO POPULAR*\nTitular: Zitrone Sweet & Salty\nNúmero de cuenta: 830506408\nRNC: 132550331\n\nUna vez realizada la transferencia, compártenos el comprobante para trabajar tu pedido.\n\nCon cariño,\nGloria & Ana ❤️`;
   navigator.clipboard?.writeText(msg).then(() => toast('Cotización copiada para WhatsApp')).catch(() => alert(msg));
 }
@@ -1661,7 +1668,11 @@ function startEditQuote() {
   const items = parseQuoteItems(q);
   quoteLines = items.map(it => ({ sku: it.sku, label: it.label, qty: Number(it.qty) || 1, unit: Number(it.unit) || 0, sub: (Number(it.qty) || 1) * (Number(it.unit) || 0) }));
   const ratio = q.subtotal > 0 ? (q.ajuste / q.subtotal) : 0;
-  document.getElementById('qAjuste').value = ratio <= -0.09 ? 'desc10' : ratio <= -0.04 ? 'desc5' : ratio >= 0.15 ? 'itbis' : 'none';
+  const qMode = ratio <= -0.09 ? 'desc10' : ratio <= -0.04 ? 'desc5' : ratio >= 0.15 ? 'itbis' : (Number(q.ajuste) || 0) !== 0 ? 'desc_custom' : 'none';
+  document.getElementById('qAjuste').value = qMode;
+  document.getElementById('qCustomDiscountInput').value = qMode === 'desc_custom' ? Math.abs(Number(q.ajuste) || 0) : '';
+  document.getElementById('qUnitDiscountInput').value = '';
+  updateQuoteAdjustUI();
   renderQuotePreview();
   closeQuoteActionModal();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1678,6 +1689,9 @@ function cancelEditQuote() {
   document.getElementById('qWhatsapp').value = '';
   document.getElementById('qEntrega').value = '';
   document.getElementById('qAjuste').value = 'none';
+  document.getElementById('qCustomDiscountInput').value = '';
+  document.getElementById('qUnitDiscountInput').value = '';
+  updateQuoteAdjustUI();
   document.getElementById('qReserveCheck').checked = false;
   renderQuotePreview();
 }
@@ -1698,8 +1712,10 @@ function convertQuoteToSale() {
   });
   convertingQuoteRow = activeQuote.row;
   const qRatio = activeQuote.subtotal > 0 ? (activeQuote.ajuste / activeQuote.subtotal) : 0;
-  document.getElementById('saleAdjustSelect').value = qRatio <= -0.09 ? 'desc10' : qRatio <= -0.04 ? 'desc5' : 'venta';
-  document.getElementById('customDiscountInput').value = '';
+  const qMode = qRatio <= -0.09 ? 'desc10' : qRatio <= -0.04 ? 'desc5' : (Number(activeQuote.ajuste) || 0) < 0 ? 'desc_custom' : 'venta';
+  document.getElementById('saleAdjustSelect').value = qMode;
+  document.getElementById('customDiscountInput').value = qMode === 'desc_custom' ? Math.abs(Number(activeQuote.ajuste) || 0) : '';
+  document.getElementById('unitDiscountInput').value = '';
   document.getElementById('itbisCheck').checked = qRatio >= 0.15;
   document.getElementById('clienteInput').value = activeQuote.cliente || '';
   document.getElementById('whatsappInput').value = document.getElementById('qaWhatsapp').value.trim() || activeQuote.whatsapp || '';
@@ -1990,6 +2006,7 @@ function renderRawMaterials() {
 }
 
 function renderAll() {
+  populateQuoteSkuOptions();
   renderRawMaterials();
   renderProductGrid();
   renderCartBar();
