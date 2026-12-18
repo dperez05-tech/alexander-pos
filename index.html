@@ -724,7 +724,7 @@ const CATALOG = [
   { sku: 'ALEX-CAJ2-PA',  presentacion: 'Cajita 2 sabores', sabor: 'Pistacho y Avellana',             precio: 600, img: './assets/caj-2-pist-avel.jpg', sub: 'Pistacho y Avellana',              cat: 'ponche', noAlert: true },
   { sku: 'DULCE-CAJA-700', presentacion: 'Caja regalo',     sabor: 'Botella 700 ml',                  precio: 120, img: './assets/caja-regalo-700.jpg', sub: 'Para botella 700 ml',              cat: 'cajas',  noAlert: true, contain: true },
   { sku: 'DULCE-CAJ1-POL', presentacion: 'Cajita 1 sabor',  sabor: 'Tradicional + Polvorones',        precio: 450, img: './assets/cajita-1-sabor.jpg',  sub: 'Tradicional + Polvorones',         cat: 'cajas',  noAlert: true, onDemand: true, contain: true },
-  { sku: 'DULCE-CAJ-ALEX', presentacion: 'Cajita + Alexander', sabor: 'Sin especificar',              precio: 450, img: './assets/cajita-alexander.jpg', sub: 'Sin especificar',                  cat: 'cajas',  noAlert: true, contain: true },
+  { sku: 'DULCE-CAJ-ALEX', presentacion: 'Cajita navideña + Alexander', sabor: 'Sin especificar',      precio: 450, img: './assets/cajita-navidad-alexander.jpg', sub: 'Incluye un Alexander',   cat: 'cajas',  noAlert: true, contain: true },
 
   // Ediciones anteriores (polvorones / brownies)
   { sku: 'DULCE-CASITA',      presentacion: 'La Casita',         sabor: '6 polvorones y 2 brownies', precio: 450, img: './assets/casita.jpg',        sub: '6 polvorones y 2 brownies', cat: 'cajas', noAlert: true, contain: true },
@@ -1112,7 +1112,7 @@ function renderCartItems() {
     <div class="cart-line">
       <div style="flex:1;min-width:0;">
         <div style="font-size:13px;font-weight:700;color:var(--green);">${c.presentacion}</div>
-        <div style="font-size:12px;color:var(--muted);">${c.sabor} · ${fmt(c.precioUnit)}</div>
+        <div style="font-size:12px;color:var(--muted);">${saborTxt(c.sabor)} · ${fmt(c.precioUnit)}</div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" class="cart-qty-btn" onclick="chgCartQty(${idx}, -1)">−</button>
@@ -1416,6 +1416,16 @@ async function submitSale() {
 }
 
 // COTIZACIONES
+function prodLabel(p) {
+  const s = String(p.sabor || '').trim();
+  if (!s || /^sin especificar$/i.test(s)) return p.presentacion;
+  return p.presentacion + ' · ' + s;
+}
+function saborTxt(s) {
+  const t = String(s || '').trim();
+  if (!t || /^sin especificar$/i.test(t)) return 'Caja navideña';
+  return t;
+}
 function populateQuoteSkuOptions() {
   const GROUP_LABELS = { ponche: '🍾 Ponches y Botellas', galletas: '🍪 Galletas', cocoa: '☕ Hot Cocoa', cajas: '🎁 Cajas y Ediciones Anteriores' };
   const sel = document.getElementById('qSku');
@@ -1427,7 +1437,7 @@ function populateQuoteSkuOptions() {
     const opts = groups[cat].map(p => {
       const inv = state.inventory.find(i => i.sku === p.sku);
       const price = inv && Number(inv.precio) ? Number(inv.precio) : p.precio;
-      return `<option value="${p.sku}">${p.presentacion} · ${p.sabor} (${fmt(price)})${p.onDemand ? ' · por pedido' : ''}</option>`;
+      return `<option value="${p.sku}">${prodLabel(p)} (${fmt(price)})${p.onDemand ? ' · por pedido' : ''}</option>`;
     }).join('');
     return `<optgroup label="${GROUP_LABELS[cat]}">${opts}</optgroup>`;
   }).join('');
@@ -1444,7 +1454,7 @@ function addQuoteLine() {
   const p = CATALOG.find(x => x.sku === sku);
   const inv = state.inventory.find(i => i.sku === sku);
   const unit = inv ? inv.precio : p.precio;
-  quoteLines.push({ sku, label: p.presentacion + ' ' + p.sabor, qty, unit, sub: qty * unit });
+  quoteLines.push({ sku, label: prodLabel(p), qty, unit, sub: qty * unit });
   document.getElementById('qQty').value = 1;
   renderQuotePreview();
 }
@@ -1508,11 +1518,12 @@ function parseQuoteItems(q) {
     const qty = Number(m[1]) || 1;
     const txt = m[2].trim().toLowerCase();
     const p = CATALOG.find(c => txt.includes(c.presentacion.toLowerCase()) && txt.includes(c.sabor.toLowerCase()))
-      || CATALOG.find(c => (c.presentacion + ' ' + c.sabor).toLowerCase() === txt);
+      || CATALOG.find(c => (c.presentacion + ' ' + c.sabor).toLowerCase() === txt)
+      || CATALOG.find(c => txt.includes(c.presentacion.toLowerCase()));
     if (p) {
       const inv = state.inventory.find(i => i.sku === p.sku);
       const unit = inv ? inv.precio : p.precio;
-      out.push({ sku: p.sku, label: p.presentacion + ' ' + p.sabor, qty, unit, sub: qty * unit });
+      out.push({ sku: p.sku, label: prodLabel(p), qty, unit, sub: qty * unit });
     }
   });
   return out;
