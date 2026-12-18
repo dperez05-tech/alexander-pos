@@ -1512,7 +1512,7 @@ function parseQuoteItems(q) {
     } catch (e) {}
   }
   const out = [];
-  String(q.propuesta || '').split('+').forEach(part => {
+  String(q.propuesta || '').split(/\s\+\s(?=\d+\s*x\s)/i).forEach(part => {
     const m = part.trim().match(/^(\d+)\s*x\s+(.+)$/i);
     if (!m) return;
     const qty = Number(m[1]) || 1;
